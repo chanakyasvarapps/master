@@ -1,0 +1,146 @@
+from __future__ import annotations
+
+CATALOGUE: list[dict] = [
+    {
+        "name": "Person", "category": "People", "description": "Core person identity",
+        "fields": [
+            {"name": "Person ID", "dataType": "Text", "description": "Unique person identifier"},
+            {"name": "Employee ID", "dataType": "Text", "description": "Employee-facing identifier"},
+            {"name": "Legal First Name", "dataType": "Text", "description": "Legal given name"},
+            {"name": "Middle Name", "dataType": "Text", "description": "Middle name"},
+            {"name": "Legal Last Name", "dataType": "Text", "description": "Legal family name"},
+            {"name": "Preferred Name", "dataType": "Text", "description": "Name used day to day"},
+            {"name": "Date of Birth", "dataType": "Date", "description": "Date of birth"},
+            {"name": "Gender", "dataType": "Text", "description": "Gender identity"},
+            {"name": "Personal Email", "dataType": "Email", "description": "Personal email address"},
+            {"name": "Primary Phone", "dataType": "Phone", "description": "Main contact number"},
+            {"name": "Country of Birth", "dataType": "Text", "description": "Country of birth"},
+        ],
+        "relationships": [
+            {"object": "Employment", "sourceField": "Person ID", "targetField": "Person ID", "cardinality": "one-to-many", "rationale": "A person can have multiple employment records."},
+            {"object": "Contact Details", "sourceField": "Person ID", "targetField": "Person ID", "cardinality": "one-to-many", "rationale": "A person can have multiple contact methods."},
+            {"object": "Education", "sourceField": "Person ID", "targetField": "Person ID", "cardinality": "one-to-many", "rationale": "A person can have multiple education records."},
+        ],
+    },
+    {
+        "name": "Employment", "category": "People", "description": "Worker employment record",
+        "fields": [
+            {"name": "Employment ID", "dataType": "Text", "description": "Unique employment record"},
+            {"name": "Person ID", "dataType": "Text", "description": "Related person record"},
+            {"name": "Employee ID", "dataType": "Text", "description": "Employee-facing identifier"},
+            {"name": "Employment Type", "dataType": "Dropdown", "description": "Employment arrangement"},
+            {"name": "Employment Status", "dataType": "Dropdown", "description": "Current employment status"},
+            {"name": "Hire Date", "dataType": "Date", "description": "Employment start date"},
+            {"name": "Original Hire Date", "dataType": "Date", "description": "First hire date"},
+            {"name": "Termination Date", "dataType": "Date", "description": "End date, if applicable"},
+            {"name": "Organization ID", "dataType": "Text", "description": "Related organization identifier"},
+            {"name": "Worker Type", "dataType": "Dropdown", "description": "Employee or contingent worker"},
+            {"name": "Primary Employment", "dataType": "Boolean", "description": "Marks the main employment"},
+        ],
+        "relationships": [
+            {"object": "Person", "sourceField": "Person ID", "targetField": "Person ID", "cardinality": "many-to-one", "rationale": "Employment belongs to a person record."},
+            {"object": "Assignment", "sourceField": "Employment ID", "targetField": "Employment ID", "cardinality": "one-to-many", "rationale": "An employment can have multiple assignments."},
+            {"object": "Organization", "sourceField": "Organization ID", "targetField": "Organization ID", "cardinality": "many-to-one", "rationale": "Employment can be associated with an organization."},
+        ],
+    },
+    {
+        "name": "Assignment", "category": "Work", "description": "Role and work assignment",
+        "fields": [
+            {"name": "Assignment ID", "dataType": "Text", "description": "Unique assignment record"},
+            {"name": "Employment ID", "dataType": "Text", "description": "Parent employment record"},
+            {"name": "Position ID", "dataType": "Text", "description": "Assigned position"},
+            {"name": "Job Title", "dataType": "Text", "description": "Role title"},
+            {"name": "Department ID", "dataType": "Text", "description": "Department identifier"},
+            {"name": "Manager ID", "dataType": "Text", "description": "Manager employee identifier"},
+            {"name": "Location ID", "dataType": "Text", "description": "Assigned work location"},
+            {"name": "FTE", "dataType": "Number", "description": "Full-time equivalent"},
+            {"name": "Assignment Start Date", "dataType": "Date", "description": "Effective start date"},
+            {"name": "Assignment Status", "dataType": "Dropdown", "description": "Current assignment status"},
+        ],
+        "relationships": [
+            {"object": "Employment", "sourceField": "Employment ID", "targetField": "Employment ID", "cardinality": "many-to-one", "rationale": "An assignment belongs to an employment record."},
+            {"object": "Position", "sourceField": "Position ID", "targetField": "Position ID", "cardinality": "many-to-one", "rationale": "An assignment can fill a position."},
+            {"object": "Organization", "sourceField": "Department ID", "targetField": "Organization ID", "cardinality": "many-to-one", "rationale": "An assignment belongs to an organization."},
+            {"object": "Location", "sourceField": "Location ID", "targetField": "Location ID", "cardinality": "many-to-one", "rationale": "An assignment can point to a work location."},
+        ],
+    },
+    {
+        "name": "Organization", "category": "Work", "description": "Company and department structure",
+        "fields": [
+            {"name": "Organization ID", "dataType": "Text", "description": "Unique organization identifier"},
+            {"name": "Organization Name", "dataType": "Text", "description": "Organization display name"},
+            {"name": "Organization Type", "dataType": "Dropdown", "description": "Company, division, or department"},
+            {"name": "Parent Organization ID", "dataType": "Text", "description": "Parent in the hierarchy"},
+            {"name": "Manager ID", "dataType": "Text", "description": "Organization manager"},
+            {"name": "Cost Center ID", "dataType": "Text", "description": "Cost center identifier"},
+            {"name": "Company Name", "dataType": "Text", "description": "Owning company"},
+            {"name": "Effective Start Date", "dataType": "Date", "description": "Start of validity"},
+            {"name": "Active", "dataType": "Boolean", "description": "Whether the organization is active"},
+        ],
+        "relationships": [
+            {"object": "Assignment", "sourceField": "Organization ID", "targetField": "Department ID", "cardinality": "one-to-many", "rationale": "An organization may contain multiple assignments."},
+            {"object": "Location", "sourceField": "Organization ID", "targetField": "Organization ID", "cardinality": "one-to-many", "rationale": "An organization may have multiple locations."},
+        ],
+    },
+    {
+        "name": "Position", "category": "Work", "description": "Job position and role",
+        "fields": [
+            {"name": "Position ID", "dataType": "Text", "description": "Unique position identifier"},
+            {"name": "Position Title", "dataType": "Text", "description": "Position name"},
+            {"name": "Job Profile ID", "dataType": "Text", "description": "Related job profile"},
+            {"name": "Organization ID", "dataType": "Text", "description": "Owning organization"},
+            {"name": "Location ID", "dataType": "Text", "description": "Primary work location"},
+            {"name": "Position Status", "dataType": "Dropdown", "description": "Open, filled, or frozen"},
+            {"name": "Position FTE", "dataType": "Number", "description": "Planned full-time equivalent"},
+            {"name": "Reports To Position ID", "dataType": "Text", "description": "Parent position"},
+            {"name": "Critical Position", "dataType": "Boolean", "description": "Critical role indicator"},
+        ],
+        "relationships": [{"object": "Assignment", "sourceField": "Position ID", "targetField": "Position ID", "cardinality": "one-to-many", "rationale": "A position can have assignment records."}],
+    },
+    {
+        "name": "Location", "category": "Work", "description": "Workplace and location details",
+        "fields": [
+            {"name": "Location ID", "dataType": "Text", "description": "Unique location identifier"},
+            {"name": "Location Name", "dataType": "Text", "description": "Office or site name"},
+            {"name": "Location Type", "dataType": "Dropdown", "description": "Office, remote, or other"},
+            {"name": "City", "dataType": "Text", "description": "City or locality"},
+            {"name": "State or Province", "dataType": "Text", "description": "State or province"},
+            {"name": "Country", "dataType": "Text", "description": "Country"},
+            {"name": "Time Zone", "dataType": "Text", "description": "Local time zone"},
+            {"name": "Remote Work", "dataType": "Boolean", "description": "Remote location indicator"},
+        ],
+        "relationships": [{"object": "Assignment", "sourceField": "Location ID", "targetField": "Location ID", "cardinality": "one-to-many", "rationale": "A location may be used by multiple assignments."}],
+    },
+    {
+        "name": "Contact Details", "category": "People", "description": "Person contact methods",
+        "fields": [
+            {"name": "Contact ID", "dataType": "Text", "description": "Unique contact record"},
+            {"name": "Person ID", "dataType": "Text", "description": "Related person record"},
+            {"name": "Contact Type", "dataType": "Dropdown", "description": "Work, personal, or emergency"},
+            {"name": "Email Address", "dataType": "Email", "description": "Email contact value"},
+            {"name": "Phone Number", "dataType": "Phone", "description": "Telephone contact value"},
+            {"name": "Primary Contact", "dataType": "Boolean", "description": "Preferred contact method"},
+            {"name": "Effective Start Date", "dataType": "Date", "description": "Start of validity"},
+            {"name": "Effective End Date", "dataType": "Date", "description": "End of validity"},
+        ],
+        "relationships": [{"object": "Person", "sourceField": "Person ID", "targetField": "Person ID", "cardinality": "many-to-one", "rationale": "Contact details belong to a person."}],
+    },
+    {
+        "name": "Education", "category": "People", "description": "Education history",
+        "fields": [
+            {"name": "Education ID", "dataType": "Text", "description": "Unique education record"},
+            {"name": "Person ID", "dataType": "Text", "description": "Related person record"},
+            {"name": "Institution Name", "dataType": "Text", "description": "School or institution"},
+            {"name": "Degree Name", "dataType": "Text", "description": "Qualification or degree"},
+            {"name": "Field of Study", "dataType": "Text", "description": "Major area of study"},
+            {"name": "Start Date", "dataType": "Date", "description": "Education start date"},
+            {"name": "Completion Date", "dataType": "Date", "description": "Completion date"},
+            {"name": "Country", "dataType": "Text", "description": "Institution country"},
+        ],
+        "relationships": [{"object": "Person", "sourceField": "Person ID", "targetField": "Person ID", "cardinality": "many-to-one", "rationale": "Education records belong to a person."}],
+    },
+]
+
+
+def get_object(name: str) -> dict | None:
+    return next((item for item in CATALOGUE if item["name"] == name), None)
